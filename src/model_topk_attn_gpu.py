@@ -5,7 +5,7 @@ import math
 import warnings
 warnings.filterwarnings("ignore")
 
-PROJECT_DIR = r"C:\Users\17507\.gemini\antigravity\scratch\cs3308-drug-response"
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
 import numpy as np

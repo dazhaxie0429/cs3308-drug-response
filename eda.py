@@ -2,7 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 
-DATA_DIR = r"C:\Users\17507\.gemini\antigravity\scratch\cs3308-drug-response\data"
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 train = pd.read_csv(os.path.join(DATA_DIR, "train.csv"))
 valid = pd.read_csv(os.path.join(DATA_DIR, "valid.csv"))

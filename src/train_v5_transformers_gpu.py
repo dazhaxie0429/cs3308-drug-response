@@ -4,10 +4,11 @@ import time
 import warnings
 warnings.filterwarnings("ignore")
 
-PROJECT_DIR = r"C:\Users\17507\.gemini\antigravity\scratch\cs3308-drug-response"
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PROJECT_DIR, "py_pkgs"))
 sys.path.insert(0, PROJECT_DIR)
 CACHE_DIR = os.path.join(PROJECT_DIR, "data_cache")
+os.makedirs(CACHE_DIR, exist_ok=True)
 
 import numpy as np
 import pandas as pd
@@ -237,9 +238,8 @@ train_ft_v2("v5_gpu_sem_ft_irls_20f", ir_tr, ir_va, d_model=96,  n_layers=3, epo
 # PART 2: FAST 20-FOLD DUAL-NEIGHBOR ATTENTION-POOL NET (LINEAR Z-SCORE!)
 # =====================================================================
 print("\n=== PART 2: 20-FOLD DUAL-NEIGHBOR ATTENTION-POOL NET (TOP-32 DRUG + TOP-32 CELL!) ===", flush=True)
-zc = np.load(os.path.join(CACHE_DIR, "v4_dual_nbr_tensors.npz"))
-Df_tr, Di_tr, Cf_tr, Ct_tr = zc["Df_tr"], zc["Di_tr"], zc["Cf_tr"], zc["Ct_tr"]
-Df_va, Di_va, Cf_va, Ct_va = zc["Df_va"], zc["Di_va"], zc["Cf_va"], zc["Ct_va"]
+from src.build_dual_nbr_tensors import ensure_dual_nbr_tensors
+Df_tr, Di_tr, Cf_tr, Ct_tr, Df_va, Di_va, Cf_va, Ct_va = ensure_dual_nbr_tensors(CACHE_DIR, data, gp_tr, gp_va)
 
 mu_df = Df_tr.mean(axis=(0, 1), keepdims=True); sd_df = Df_tr.std(axis=(0, 1), keepdims=True) + 1e-6
 Df_tr_n = np.clip((Df_tr - mu_df) / sd_df, -8.0, 8.0); Df_va_n = np.clip((Df_va - mu_df) / sd_df, -8.0, 8.0)

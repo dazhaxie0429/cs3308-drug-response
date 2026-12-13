@@ -51,6 +51,7 @@ Local zero-leakage modeling and multi-paradigm ensemble solution for the **CS330
 ├── src/
 │   ├── utils.py                 # Canonical ID mappings, stratified CV folds, metrics, prediction I/O
 │   ├── build_v5_20fold_features.py   # Full 20-fold V5 zero-leak feature builder (271 cols -> data_cache/)
+│   ├── build_dual_nbr_tensors.py     # Auto-builder for Top-32 Drug & Cell Schur neighbor tensors (~50s)
 │   ├── train_v5_trees_cpu.py         # V5 20F/10F LightGBM suite
 │   ├── train_v5_lgb_20f_purebag.py   # Pure 20F multi-seed bagged LightGBM suite
 │   ├── train_v5_cat_onehot.py        # One-Hot direct-split CatBoost suite
@@ -73,18 +74,22 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Reproduce final Level-3 + Stage-2 champion (`0.57573` on `valid.csv`) immediately using saved `predictions/`:
+### Option A: Fast Reproduction (~30 seconds, no `data_cache/` needed)
+Reproduce the final Level-3 + Stage-2 champion (**`0.57573`** on `valid.csv`, `M3: 0.57563`) immediately using the saved `predictions/`:
 ```bash
 python -u src/build_final_champion.py
 ```
 
-Or rebuild the full 20-fold V5 feature cache (`data_cache/X_tr_v5_20f.pkl`, ~8 min) and retrain from scratch:
+### Option B: Full From-Scratch Training (rebuilds all caches automatically)
+> Note: `data_cache/` is excluded from Git to keep the repo lightweight (~70 MB). All feature caches and dual-neighbor tensors are automatically regenerated into `data_cache/` by the scripts below. If you also want to regenerate the two standalone Level-1 inputs (`m18_dual_nbr_transformer` and `m27_perdrug_svr`) from raw `data/`, run `src/model_topk_attn_gpu.py` and `src/model_copula_matern_svr.py` first.
+
 ```bash
 python -u src/build_v5_20fold_features.py
 python -u src/train_v5_trees_cpu.py
 python -u src/train_v5_lgb_20f_purebag.py
 python -u src/train_v5_cat_onehot.py
 python -u src/train_v5_gpu_suite.py
+python -u src/train_v5_gpu_final_boosters.py
 python -u src/train_v5_transformers_gpu.py
 python -u src/build_final_champion.py
 ```

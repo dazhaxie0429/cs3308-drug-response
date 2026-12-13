@@ -4,10 +4,11 @@ import time
 import warnings
 warnings.filterwarnings("ignore")
 
-PROJECT_DIR = r"C:\Users\17507\.gemini\antigravity\scratch\cs3308-drug-response"
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PROJECT_DIR, "py_pkgs"))
 sys.path.insert(0, PROJECT_DIR)
 CACHE_DIR = os.path.join(PROJECT_DIR, "data_cache")
+os.makedirs(CACHE_DIR, exist_ok=True)
 
 import numpy as np
 import pandas as pd
@@ -35,9 +36,8 @@ base_tr = X_tr["m_gp3"].values.astype(np.float64)
 base_va = X_va["m_gp3"].values.astype(np.float64)
 res_tr = y_tr - base_tr
 
-zc = np.load(os.path.join(CACHE_DIR, "v4_dual_nbr_tensors.npz"))
-Df_tr, Di_tr, Cf_tr, Ct_tr = zc["Df_tr"], zc["Di_tr"], zc["Cf_tr"], zc["Ct_tr"]
-Df_va, Di_va, Cf_va, Ct_va = zc["Df_va"], zc["Di_va"], zc["Cf_va"], zc["Ct_va"]
+from src.build_dual_nbr_tensors import ensure_dual_nbr_tensors
+Df_tr, Di_tr, Cf_tr, Ct_tr, Df_va, Di_va, Cf_va, Ct_va = ensure_dual_nbr_tensors(CACHE_DIR, data, base_tr, base_va)
 K_D, K_C = Df_tr.shape[1], Cf_tr.shape[1]
 
 # RankGauss query normalization strictly on X_tr
