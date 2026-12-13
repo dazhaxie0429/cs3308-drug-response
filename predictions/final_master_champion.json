@@ -1,0 +1,7 @@
+{
+  "l3_name": "E1 (l2=1e-3)",
+  "l3_oof": 0.581209646640651,
+  "l3_valid": 0.5767064347710824,
+  "stage2_winner": "S3: + Omics x Drug (Kom4 x Sd4)",
+  "final_valid": 0.5760522652022991
+}
